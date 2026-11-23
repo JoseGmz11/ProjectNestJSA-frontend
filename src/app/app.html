@@ -6,13 +6,15 @@
   <div class="collapse navbar-collapse" id="navbarNav">
     <ul class="navbar-nav ml-auto">
      
-      @if (auth.isLoggedIn()){
+    @if (auth.isLoggedIn()){
       <li class="nav-item">
         <a class="nav-link" routerLink="/"><i class="far fa-list-alt"></i> Lista</a>
       </li>
-      <li class="nav-item">
-        <a class="nav-link"  routerLink="/nuevo"><i class="fas fa-plus-circle"></i> Nuevo Producto</a>
-      </li>
+      @if (auth.getRol() === 'admin'){
+        <li class="nav-item">
+          <a class="nav-link"  routerLink="/nuevo"><i class="fas fa-plus-circle"></i> Nuevo Producto</a>
+        </li>
+      }
       <li class="nav-item">
         <a class="nav-link" style="cursor: pointer;" (click)="logout()">
             <i class="fas fa-sign-out-alt"></i> Salir

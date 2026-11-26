@@ -1,11 +1,29 @@
 @if (!listaVacia) {
   <div class="container">
+    <div class="container mb-4 d-flex justify-content-end">
+      <div class="input-group shadow-sm" style="max-width: 280px;">
+        <span class="input-group-text bg-white border-end-0 text-primary">
+          <i class="fas fa-filter"></i>
+        </span>
+        <select 
+          class="form-select border-start-0 ps-0 fw-medium text-secondary" 
+          style="cursor: pointer; box-shadow: none;"
+          [(ngModel)]="categoriaSeleccionada" 
+          (change)="filtrarPorCategoria()">
+          <option value="todas">Todas las categorías</option>
+          @for (cat of categorias; track cat.id) {
+            <option [value]="cat.id">{{ cat.nombre }}</option>
+          }
+        </select>
+      </div>
+    </div>
     <table class="table table dark">
       <thead>
         <tr>
           <th scope="col">#</th>
           <th scope="col">Nombre</th>
           <th scope="col">Precio</th>
+          <th scope="col">Stock</th>
           <th scope="col">Ver</th>
           @if (authService.getRol() === 'admin') {
             <th scope="col">Editar</th>
@@ -14,11 +32,12 @@
         </tr>
       </thead>
       <tbody>
-        @for (producto of productos; track producto.id) {
+        @for (producto of productosFiltrados; track producto.id) {
           <tr>
             <td>{{ producto.id }}</td>
             <td>{{ producto.nombre }}</td>
             <td>{{ producto.precio }}$</td>
+            <td>{{ producto.stock }}</td>
             <td>
               <button class="btn btn-primary" routerLink="/detalle/{{ producto.id }}">
                 <i class="far fa-eye"></i>Ver

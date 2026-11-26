@@ -1,48 +1,69 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { Producto } from '../models/producto';
 import { ProductoService } from '../services/producto.service';
+import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { Auth } from '../services/auth';
+import { CategoriaService } from '../services/categoria';
+import { Categoria } from '../models/categoria';
 
 import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-lista-producto',
-  imports: [RouterModule],
+  imports: [RouterModule, FormsModule],
   templateUrl: './lista-producto.html',
   styleUrl: './lista-producto.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ListaProducto implements OnInit{
   productos: Producto[] = []
+  categorias: Categoria[] = [];
+  productosFiltrados: Producto[] = [];
+  categoriaSeleccionada: number | string = 'todas';
 
   listaVacia: string | undefined = undefined;
 
   constructor(
     public authService: Auth,
     private productoService: ProductoService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private categoriaService: CategoriaService,
   ){  }
 
   ngOnInit(): void {
     this.cargarProductos();
+    this.categoriaService.lista().subscribe(data => {
+      this.categorias = data;
+      this.cdr.markForCheck();
+    });
   }
 
   cargarProductos(): void {
-    this.productoService.lista().subscribe(
-      data => {
+    this.productoService.lista().subscribe({
+      next: (data) => {
         this.productos = data;
-        if (this.productos.length === 0) {
-            this.listaVacia = 'No hay productos registrados';
-        } else {
-            this.listaVacia = undefined;
-        }
-        this.cdr.detectChanges();
+        this.productosFiltrados = data;
+        this.listaVacia = this.productos.length === 0 ? 'No hay productos registrados' : undefined;
+        this.cdr.markForCheck();
       },
-      err => {
-        this.listaVacia = err.error.message;
-        this.cdr.detectChanges();
+      error: (err) => {
+        this.listaVacia = err.error?.message || 'Error de conexión con el servidor';
+        this.cdr.markForCheck();
       }
-    );
+    });
+  }
+
+  filtrarPorCategoria(): void {
+    if (this.categoriaSeleccionada === 'todas') {
+      this.productosFiltrados = this.productos;
+    } else {
+      const idSeleccionado = Number(this.categoriaSeleccionada);
+      this.productosFiltrados = this.productos.filter(
+        prod => (prod.categoria?.id ?? prod.categoriaId) === idSeleccionado
+      );
+    }
+    this.cdr.markForCheck();
   }
 
   borrar(id: number): void {

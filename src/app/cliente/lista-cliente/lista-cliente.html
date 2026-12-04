@@ -1,0 +1,76 @@
+<div class="container">
+  <div class="row g-4">
+    <!-- Formulario Alta Rápida -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white py-3">
+          <h5 class="mb-0"><i class="fas fa-user-plus me-2"></i>Nuevo Cliente</h5>
+        </div>
+        <div class="card-body">
+          <form (ngSubmit)="guardarCliente()" #f="ngForm">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Nombre completo *</label>
+              <input type="text" class="form-control" name="nombre" [(ngModel)]="nuevoCliente.nombre" required placeholder="Ej. Juan Pérez">
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Teléfono</label>
+              <input type="text" class="form-control" name="telefono" [(ngModel)]="nuevoCliente.telefono" placeholder="Ej. 7771234567">
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Correo electrónico</label>
+              <input type="email" class="form-control" name="email" [(ngModel)]="nuevoCliente.email" placeholder="cliente@correo.com">
+            </div>
+            <button type="submit" class="btn btn-primary w-100 fw-semibold" [disabled]="f.invalid || guardando">
+              <i class="fas fa-save me-2"></i>Guardar Cliente
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla de Clientes -->
+    <div class="col-lg-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white py-3">
+          <h5 class="mb-0"><i class="fas fa-address-book me-2"></i>Clientes Registrados</h5>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>#</th>
+                <th>Nombre</th>
+                <th>Teléfono</th>
+                <th>Correo</th>
+                @if (authService.getRol() === 'admin') {
+                  <th class="text-center">Acción</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of clientes; track c.id) {
+                <tr>
+                  <td>{{ c.id }}</td>
+                  <td class="fw-semibold">{{ c.nombre }}</td>
+                  <td>{{ c.telefono || '—' }}</td>
+                  <td>{{ c.email || '—' }}</td>
+                  @if (authService.getRol() === 'admin') {
+                    <td class="text-center">
+                      <button class="btn btn-sm btn-outline-danger" (click)="eliminar(c.id)">
+                        <i class="fas fa-trash-alt"></i>
+                      </button>
+                    </td>
+                  }
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="text-center py-4 text-muted">No hay clientes registrados</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

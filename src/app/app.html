@@ -16,6 +16,9 @@
       <li class="nav-item">
         <a class="nav-link" routerLink="/ventas"><i class="fas fa-receipt"></i> Historial Ventas</a>
       </li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/clientes"><i class="fas fa-users"></i> Clientes</a>
+      </li>
       @if (auth.getRol() === 'admin'){
         <li class="nav-item">
           <a class="nav-link"  routerLink="/nuevo"><i class="fas fa-plus-circle"></i> Nuevo Producto</a>

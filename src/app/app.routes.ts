@@ -8,6 +8,7 @@ import { Register } from './auth/register/register';
 import { authGuard } from './guards/auth-guard';
 import { NuevaVenta } from './venta/nueva-venta/nueva-venta';
 import { ListaVenta } from './venta/lista-venta/lista-venta';
+import { ListaCliente } from './cliente/lista-cliente/lista-cliente';
 
 export const routes: Routes = [
   { path: 'login', component: Login},
@@ -20,6 +21,8 @@ export const routes: Routes = [
 
   { path: 'nueva-venta', component: NuevaVenta, canActivate: [authGuard] },
   { path: 'ventas', component: ListaVenta, canActivate: [authGuard] },
+  
+  { path: 'clientes', component: ListaCliente, canActivate: [authGuard] },
   
   { path: '**', redirectTo: '', pathMatch: 'full' },
 ];

@@ -1,4 +1,5 @@
 import { Producto } from './producto';
+import { Cliente } from './cliente';
 
 export interface ItemCarrito {
     producto: Producto;
@@ -12,7 +13,25 @@ export interface DetalleVentaDto {
 }
 
 export interface CreateVentaDto {
+    tipoPago: 'CONTADO' | 'CREDITO';
+    clienteId?: number;
     detalles: DetalleVentaDto[];
+}
+
+export interface Abono {
+    id: number;
+    monto: number;
+    metodoPago: 'EFECTIVO' | 'TRANSFERENCIA';
+    referencia?: string;
+    fecha: string;
+    cajero: string;
+}
+
+export interface CreateAbonoDto {
+    ventaId: number;
+    monto: number;
+    metodoPago: 'EFECTIVO' | 'TRANSFERENCIA';
+    referencia?: string;
 }
 
 export interface DetalleVenta {
@@ -28,6 +47,11 @@ export interface Venta {
     folio: string;
     fecha: string;
     total: number;
+    saldoPendiente: number;
+    tipoPago: 'CONTADO' | 'CREDITO';
+    estatus: 'PAGADO' | 'PENDIENTE';
     cajero: string;
+    cliente?: Cliente | null;
     detalles: DetalleVenta[];
+    abonos?: Abono[];
 }

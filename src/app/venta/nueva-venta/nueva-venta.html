@@ -107,6 +107,29 @@
               </table>
             </div>
 
+            <div class="bg-light p-3 rounded border mb-3">
+              <label class="form-label fw-semibold small text-uppercase text-muted">Condición de Pago</label>
+              <div class="btn-group w-100 mb-2" role="group">
+                <input type="radio" class="btn-check" name="tipoPago" id="pagoContado" value="CONTADO" [(ngModel)]="tipoPago">
+                <label class="btn btn-outline-success" for="pagoContado"><i class="fas fa-money-bill-wave me-1"></i>Contado</label>
+
+                <input type="radio" class="btn-check" name="tipoPago" id="pagoCredito" value="CREDITO" [(ngModel)]="tipoPago">
+                <label class="btn btn-outline-warning text-dark" for="pagoCredito"><i class="fas fa-hand-holding-usd me-1"></i>Crédito</label>
+              </div>
+
+              <div class="mt-2">
+                <label class="form-label small fw-semibold mb-1">
+                  Cliente {{ tipoPago === 'CREDITO' ? '(Obligatorio *)' : '(Opcional)' }}
+                </label>
+                <select class="form-select form-select-sm" [(ngModel)]="clienteId" name="clienteSelect">
+                  <option [ngValue]="null">{{ tipoPago === 'CONTADO' ? 'Público General' : '-- Selecciona un cliente --' }}</option>
+                  @for (cli of clientes; track cli.id) {
+                    <option [ngValue]="cli.id">{{ cli.nombre }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+            
             <hr>
             <div class="d-flex justify-content-between align-items-center mb-3">
               <span class="fs-5 text-muted">Total a Pagar:</span>

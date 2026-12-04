@@ -7,6 +7,8 @@ import { ProductoService } from '../../services/producto.service';
 import { VentaService } from '../../services/venta.service';
 import { CreateVentaDto, ItemCarrito } from '../../models/venta';
 import Swal from 'sweetalert2';
+import { Cliente } from '../../models/cliente';
+import { ClienteService } from '../../services/cliente.service';
 
 @Component({
   selector: 'app-nueva-venta',
@@ -20,11 +22,15 @@ export class NuevaVenta implements OnInit {
   productos: Producto[] = [];
   productosFiltrados: Producto[] = [];
   carrito: ItemCarrito[] = [];
+  clientes: Cliente[] = [];
+  tipoPago: 'CONTADO' | 'CREDITO' = 'CONTADO';
+  clienteId: number | null = null;
   terminoBusqueda: string = '';
   procesando: boolean = false;
 
   constructor (
     private productoService: ProductoService,
+    private clienteService: ClienteService,
     private ventaService: VentaService,
     private router: Router,
     private cdr: ChangeDetectorRef,
@@ -32,6 +38,10 @@ export class NuevaVenta implements OnInit {
 
   ngOnInit(): void {
     this.cargarProductos();
+    this.clienteService.lista().subscribe(data => {
+      this.clientes = data;
+      this.cdr.markForCheck();
+    });
   }
 
   cargarProductos(): void {
@@ -109,8 +119,15 @@ export class NuevaVenta implements OnInit {
   procesarVenta(): void {
     if (this.carrito.length === 0 || this.procesando) return;
 
+    if (this.tipoPago === 'CREDITO' && !this.clienteId) {
+      Swal.fire('Cliente requerido', 'Selecciona un cliente para registrar la venta a crédito', 'warning');
+      return;
+    }
+
     this.procesando = true;
     const dto: CreateVentaDto = {
+      tipoPago: this.tipoPago,
+      ...(this.clienteId ? { clienteId: Number(this.clienteId) } : {}),
       detalles: this.carrito.map(item => ({
         productoId: Number(item.producto.id),
         cantidad: Number(item.cantidad)
@@ -121,11 +138,13 @@ export class NuevaVenta implements OnInit {
       next: (ventaCreada) => {
         this.procesando = false;
         this.carrito = [];
+        this.tipoPago = 'CONTADO';
+        this.clienteId = null;
         this.cdr.markForCheck();
 
         Swal.fire({
-          title: 'Venta Registrada!',
-          html: `Folio: <strong>${ventaCreada.folio}</strong><br>Total cobrado: <strong>$${ventaCreada.total}</strong>`,
+          title: ventaCreada.tipoPago === 'CREDITO' ? '¡Venta a Crédito Registrada!' : '¡Venta Registrada!',
+          html: `Folio: <strong>${ventaCreada.folio}</strong><br>Total: <strong>$${ventaCreada.total}</strong><br>Estatus: <strong>${ventaCreada.estatus}</strong>`,
           icon: 'success'
         }).then(() => {
           this.router.navigate(['/ventas']);
@@ -134,9 +153,7 @@ export class NuevaVenta implements OnInit {
       error: (err) => {
         this.procesando = false;
         this.cdr.markForCheck();
-        const mensaje = Array.isArray(err.error?.message)
-          ? err.error.message[0]
-          : err.error?.message;
+        const mensaje = Array.isArray(err.error?.message) ? err.error.message[0] : err.error?.message;
         Swal.fire('Error al procesar', mensaje || 'No se pudo completar la venta', 'error');
       }
     });

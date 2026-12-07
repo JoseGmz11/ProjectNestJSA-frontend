@@ -1,0 +1,157 @@
+<div class="container-fluid px-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h3 class="mb-0 fw-bold"><i class="fas fa-chart-line me-2 text-primary"></i>Panel de Control</h3>
+      <small class="text-muted">Resumen operativo y financiero del mes en curso</small>
+    </div>
+    <div class="d-flex gap-2">
+      <a routerLink="/nueva-venta" class="btn btn-success btn-sm fw-semibold">
+        <i class="fas fa-cash-register me-1"></i>Nueva Venta
+      </a>
+      <a routerLink="/productos" class="btn btn-outline-dark btn-sm fw-semibold">
+        <i class="fas fa-boxes me-1"></i>Catálogo
+      </a>
+    </div>
+  </div>
+
+  @if (cargando) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="mt-2 text-muted">Calculando estadísticas...</p>
+    </div>
+  } @else if (resumen) {
+    <!-- Tarjetas KPI -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-primary h-100">
+          <div class="card-body">
+            <div class="text-muted small text-uppercase fw-bold">Ventas del Mes</div>
+            <div class="fs-3 fw-bold text-primary my-1">${{ resumen.kpis.totalVentasMes | number:'1.2-2' }}</div>
+            <small class="text-muted">{{ resumen.kpis.cantidadVentasMes }} operaciones registradas</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-warning h-100">
+          <div class="card-body">
+            <div class="text-muted small text-uppercase fw-bold">Cuentas por Cobrar</div>
+            <div class="fs-3 fw-bold text-warning my-1">${{ resumen.kpis.totalPorCobrar | number:'1.2-2' }}</div>
+            <a routerLink="/ventas" class="small text-decoration-none">Ver saldos pendientes &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-success h-100">
+          <div class="card-body">
+            <div class="text-muted small text-uppercase fw-bold">Artículo Estrella</div>
+            <div class="fs-5 fw-bold text-success text-truncate my-2">
+              {{ resumen.topProductos[0]?.nombre || 'Sin ventas aún' }}
+            </div>
+            <small class="text-muted">
+              {{ resumen.topProductos[0] ? resumen.topProductos[0].unidadesVendidas + ' unidades vendidas' : '—' }}
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-danger h-100">
+          <div class="card-body">
+            <div class="text-muted small text-uppercase fw-bold">Alertas de Stock</div>
+            <div class="fs-3 fw-bold text-danger my-1">{{ resumen.kpis.alertasStock }}</div>
+            <small class="text-muted">Productos con &le; 5 unidades</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección de Gráficas -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-white fw-bold py-3">
+            <i class="fas fa-calendar-alt me-2 text-primary"></i>Comportamiento de Ventas (Mes Actual)
+          </div>
+          <div class="card-body" style="height: 300px;">
+            @if (resumen.ventasPorDia.length > 0) {
+              <canvas baseChart [data]="barChartData" [options]="barChartOptions" type="bar"></canvas>
+            } @else {
+              <div class="h-100 d-flex align-items-center justify-content-center text-muted">
+                No hay ventas registradas en este mes para graficar.
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-white fw-bold py-3">
+            <i class="fas fa-trophy me-2 text-warning"></i>Top 5 Más Vendidos (Unidades)
+          </div>
+          <div class="card-body" style="height: 300px;">
+            @if (resumen.topProductos.length > 0) {
+              <canvas baseChart [data]="doughnutChartData" [options]="doughnutChartOptions" type="doughnut"></canvas>
+            } @else {
+              <div class="h-100 d-flex align-items-center justify-content-center text-muted">
+                Sin historial de productos vendidos.
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla de Alertas de Bajo Stock -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-danger text-white fw-bold py-3 d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-exclamation-triangle me-2"></i>Productos con Bajo Stock (Reabastecimiento Urgente)</span>
+        <span class="badge bg-white text-danger">{{ resumen.productosBajoStock.length }} artículos</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Producto</th>
+              <th>Categoría</th>
+              <th class="text-end">Precio</th>
+              <th class="text-center">Stock Actual</th>
+              @if (authService.getRol() === 'admin') {
+                <th class="text-center">Acción</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (prod of resumen.productosBajoStock; track prod.id) {
+              <tr>
+                <td class="fw-semibold">{{ prod.nombre }}</td>
+                <td><span class="badge bg-secondary">{{ prod.categoria?.nombre || 'Sin categoría' }}</span></td>
+                <td class="text-end">${{ prod.precio | number:'1.2-2' }}</td>
+                <td class="text-center">
+                  <span class="badge" [ngClass]="prod.stock === 0 ? 'bg-danger' : 'bg-warning text-dark'">
+                    {{ prod.stock === 0 ? 'AGOTADO (0)' : prod.stock + ' uds.' }}
+                  </span>
+                </td>
+                @if (authService.getRol() === 'admin') {
+                  <td class="text-center">
+                    <a [routerLink]="['/editar', prod.id]" class="btn btn-sm btn-outline-primary">
+                      <i class="fas fa-plus me-1"></i>Surtir
+                    </a>
+                  </td>
+                }
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="text-center py-4 text-success fw-semibold">
+                  <i class="fas fa-check-circle me-1"></i>Todo el inventario cuenta con niveles óptimos de stock.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

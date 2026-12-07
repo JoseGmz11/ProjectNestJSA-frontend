@@ -24,7 +24,7 @@ export class Login {
     this.authService.login(this.email, this.password).subscribe({
       next: () => {
         this.toastr.success('Inicio de sesión exitoso');
-        this.router.navigate(['/']);
+        this.router.navigate(['/dashboard']);
       },
       error: (err) => {
         this.toastr.error(err.error.message || 'Error al iniciar sesión');

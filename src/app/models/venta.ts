@@ -39,7 +39,7 @@ export interface DetalleVenta {
     cantidad: number;
     precioUnitario: number;
     subtotal: number;
-    producto: Producto;
+    producto?: Producto | null;
 }
 
 export interface Venta {

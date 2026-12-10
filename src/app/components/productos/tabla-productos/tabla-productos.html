@@ -1,0 +1,40 @@
+<div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+    <thead class="table-dark">
+      <tr>
+        <th>Nombre</th>
+        <th>Categoría</th>
+        <th class="text-end">Precio</th>
+        <th class="text-center">Stock</th>
+        <th class="text-center">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (prod of productos(); track prod.id) {
+        <tr>
+          <td class="fw-semibold">{{ prod.nombre }}</td>
+          <td>{{ prod.categoria?.nombre || 'Sin categoría' }}</td>
+          <td class="text-end">${{ prod.precio | number:'1.2-2' }}</td>
+          <td class="text-center">{{ prod.stock }}</td>
+          <td class="text-center">
+            <a [routerLink]="['/detalle', prod.id]" class="btn btn-sm btn-outline-info me-1">
+              <i class="fas fa-eye"></i>
+            </a>
+            @if (esAdmin()) {
+              <a [routerLink]="['/editar', prod.id]" class="btn btn-sm btn-outline-warning me-1">
+                <i class="fas fa-edit"></i>
+              </a>
+              <button class="btn btn-sm btn-outline-danger" (click)="onEliminar(prod.id)">
+                <i class="fas fa-trash"></i>
+              </button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="text-center py-4 text-muted">No hay productos registrados</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -9,9 +9,12 @@ import { Categoria } from '../models/categoria';
 
 import Swal from 'sweetalert2';
 
+import { TablaProductos } from '../components/productos/tabla-productos/tabla-productos';
+
 @Component({
   selector: 'app-lista-producto',
-  imports: [RouterModule, FormsModule],
+  standalone: true,
+  imports: [RouterModule, FormsModule, TablaProductos],
   templateUrl: './lista-producto.html',
   styleUrl: './lista-producto.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
